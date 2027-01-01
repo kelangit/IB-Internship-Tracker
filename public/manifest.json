@@ -1,0 +1,17 @@
+{
+  "name": "IB Internship Tracker — 2027 · 2028 · 2029",
+  "short_name": "IB Tracker",
+  "description": "Global Investment Banking Internship Tracker across USA, Canada, Hong Kong, Singapore, Shanghai/China, and Taiwan.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09111e",
+  "theme_color": "#0b1628",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

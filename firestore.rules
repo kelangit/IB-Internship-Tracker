@@ -1,0 +1,138 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection postings/{postingId} (server-managed IB internship catalog): id, bank, tier, title, region, location, cycle, programType, group, windowStatus, deadlineDate, deadlineLabel, graduationTarget, compensation, languages, assessment, requirements, url, monogram, color, lastVerifiedAt
+// - Collection catalogMeta/{metaId} (server-managed metadata): lastUpdatedAt, totalPostings, openCount
+// - Collection applications/{applicationId} (ID: "{uid}__{postingId}"): ownerId (string, immutable), postingId (string, immutable), bank (string, <=120), title (string, <=240), status (enum: saved|applied|hirevue|first_round|superday|offer|rejected), notes (string, <=2000), appliedDate (string, <=20), nextStepDate (string, <=20), updatedAt (string, <=60)
+// - Collection customPostings/{customId}: ownerId (string, immutable), bank (string, <=120), tier (enum), title (string, <=240), region (enum), location (string, <=160), cycle (enum: 2027|2028|2029), group (string, <=100), deadlineDate (string, <=20), deadlineLabel (string, <=120), url (valid http/https URL, <=1000), requirementsText (string, <=1500), createdAt (string, immutable, <=60), updatedAt (string, <=60)
+//
+// Access Matrix:
+// - postings/{postingId}: get/list: public (catalog board requested without login wall); write: denied (server Admin SDK only)
+// - catalogMeta/{metaId}: get/list: public; write: denied (server Admin SDK only)
+// - applications/{applicationId}: get/list/delete: owner only (resource.data.get('ownerId', null) == request.auth.uid); create: authenticated owner with valid schema and ID binding; update: owner with valid schema and immutable ownerId/postingId
+// - customPostings/{customId}: get/list/delete: owner only (resource.data.get('ownerId', null) == request.auth.uid); create: authenticated owner with valid schema; update: owner with valid schema and immutable ownerId/createdAt
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isRecordOwner(data) {
+      return isAuthenticated() && data.get('ownerId', null) == request.auth.uid;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidUrl(url) {
+      return url is string && url.size() >= 8 && url.size() <= 1000
+        && (url.matches("^https://[^\\s/]+.*$") || url.matches("^http://[^\\s/]+.*$"));
+    }
+
+    function isValidDateOrEmpty(val) {
+      return val is string && val.size() <= 20 && (val == '' || val.matches("^\\d{4}-\\d{2}-\\d{2}$"));
+    }
+
+    function isValidStatus(status) {
+      return status in ['saved', 'applied', 'hirevue', 'first_round', 'superday', 'offer', 'rejected'];
+    }
+
+    function isValidTier(tier) {
+      return tier in ['Bulge Bracket', 'Elite Boutique', 'Global & APAC', 'Canadian Big 6'];
+    }
+
+    function isValidRegion(region) {
+      return region in ['United States', 'Canada', 'Hong Kong', 'Singapore', 'Shanghai / China', 'Taiwan'];
+    }
+
+    function isValidCycle(cycle) {
+      return cycle in ['2027', '2028', '2029'];
+    }
+
+    function isValidApplication(data) {
+      return hasRequiredFields(data, ['ownerId', 'postingId', 'status', 'updatedAt'])
+        && hasOnlyAllowedFields(data, ['ownerId', 'postingId', 'bank', 'title', 'status', 'notes', 'appliedDate', 'nextStepDate', 'updatedAt'])
+        && isValidString(data.ownerId, 1, 128)
+        && isValidString(data.postingId, 1, 160)
+        && isValidStatus(data.status)
+        && isValidString(data.updatedAt, 10, 60)
+        && (!('bank' in data) || isValidString(data.bank, 0, 120))
+        && (!('title' in data) || isValidString(data.title, 0, 240))
+        && (!('notes' in data) || isValidString(data.notes, 0, 2000))
+        && (!('appliedDate' in data) || isValidDateOrEmpty(data.appliedDate))
+        && (!('nextStepDate' in data) || isValidDateOrEmpty(data.nextStepDate));
+    }
+
+    function isValidCustomPosting(data) {
+      return hasRequiredFields(data, ['ownerId', 'bank', 'tier', 'title', 'region', 'cycle', 'url', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(data, ['ownerId', 'bank', 'tier', 'title', 'region', 'location', 'cycle', 'group', 'deadlineDate', 'deadlineLabel', 'url', 'requirementsText', 'createdAt', 'updatedAt'])
+        && isValidString(data.ownerId, 1, 128)
+        && isValidString(data.bank, 1, 120)
+        && isValidTier(data.tier)
+        && isValidString(data.title, 1, 240)
+        && isValidRegion(data.region)
+        && isValidCycle(data.cycle)
+        && isValidUrl(data.url)
+        && isValidString(data.createdAt, 10, 60)
+        && isValidString(data.updatedAt, 10, 60)
+        && (!('location' in data) || isValidString(data.location, 0, 160))
+        && (!('group' in data) || isValidString(data.group, 0, 100))
+        && (!('deadlineDate' in data) || isValidDateOrEmpty(data.deadlineDate))
+        && (!('deadlineLabel' in data) || isValidString(data.deadlineLabel, 0, 120))
+        && (!('requirementsText' in data) || isValidString(data.requirementsText, 0, 1500));
+    }
+
+    match /postings/{postingId} {
+      allow get, list: if true;
+      allow write: if false;
+    }
+
+    match /catalogMeta/{metaId} {
+      allow get, list: if true;
+      allow write: if false;
+    }
+
+    match /applications/{applicationId} {
+      allow get: if isRecordOwner(resource.data);
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && applicationId == request.auth.uid + '__' + request.resource.data.postingId
+        && isValidApplication(request.resource.data);
+      allow update: if isRecordOwner(resource.data)
+        && isValidApplication(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'postingId']);
+      allow delete: if isRecordOwner(resource.data);
+    }
+
+    match /customPostings/{customId} {
+      allow get: if isRecordOwner(resource.data);
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidCustomPosting(request.resource.data);
+      allow update: if isRecordOwner(resource.data)
+        && isValidCustomPosting(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isRecordOwner(resource.data);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "ib-internship-tracker",
+  "version": "1.0.0",
+  "description": "Global Investment Banking Internship Tracker (2027, 2028, 2029) across USA, Canada, Hong Kong, Singapore, Shanghai/China, and Taiwan",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

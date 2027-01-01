@@ -1,0 +1,101 @@
+{
+  "entities": {
+    "IBPosting": {
+      "title": "Investment Banking Internship Posting",
+      "description": "Public investment banking internship listing managed by the server catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Deterministic posting ID", "maxLength": 160 },
+        "bank": { "type": "string", "description": "Bank or firm name", "maxLength": 120 },
+        "tier": { "type": "string", "description": "Bank tier", "enum": ["Bulge Bracket", "Elite Boutique", "Global & APAC", "Canadian Big 6"] },
+        "title": { "type": "string", "description": "Program title", "maxLength": 240 },
+        "region": { "type": "string", "description": "Geographic region", "enum": ["United States", "Canada", "Hong Kong", "Singapore", "Shanghai / China", "Taiwan"] },
+        "location": { "type": "string", "description": "City / office locations", "maxLength": 180 },
+        "cycle": { "type": "string", "description": "Internship cycle year", "enum": ["2027", "2028", "2029"] },
+        "programType": { "type": "string", "description": "Program track type", "maxLength": 80 },
+        "group": { "type": "string", "description": "IB coverage or product group", "maxLength": 100 },
+        "windowStatus": { "type": "string", "description": "Current application window status", "enum": ["Open Now", "Opening Soon", "Rolling", "Upcoming Cycle"] },
+        "deadlineDate": { "type": "string", "description": "ISO YYYY-MM-DD deadline date if fixed", "maxLength": 20 },
+        "deadlineLabel": { "type": "string", "description": "Human-readable deadline or expected window", "maxLength": 120 },
+        "graduationTarget": { "type": "string", "description": "Target graduation class", "maxLength": 120 },
+        "compensation": { "type": "string", "description": "Estimated or stated compensation", "maxLength": 100 },
+        "languages": { "type": "string", "description": "Language requirements", "maxLength": 100 },
+        "assessment": { "type": "string", "description": "Interview and assessment stages", "maxLength": 180 },
+        "requirements": { "type": "array", "description": "Bullet list of job requirements", "items": { "type": "string" } },
+        "url": { "type": "string", "description": "Official bank application portal URL", "maxLength": 1000 },
+        "monogram": { "type": "string", "description": "2-3 letter bank monogram", "maxLength": 6 },
+        "color": { "type": "string", "description": "Brand hex color", "maxLength": 20 },
+        "lastVerifiedAt": { "type": "string", "description": "ISO date last verified", "maxLength": 40 }
+      },
+      "required": ["id", "bank", "tier", "title", "region", "cycle", "windowStatus", "deadlineLabel", "url"]
+    },
+    "CatalogMeta": {
+      "title": "Catalog Metadata",
+      "description": "Server-maintained metadata for the IB postings catalog.",
+      "type": "object",
+      "properties": {
+        "lastUpdatedAt": { "type": "string", "description": "ISO timestamp of last refresh", "maxLength": 60 },
+        "totalPostings": { "type": "number", "description": "Total active IB postings" },
+        "openCount": { "type": "number", "description": "Currently open postings count" }
+      },
+      "required": ["lastUpdatedAt", "totalPostings"]
+    },
+    "IBApplication": {
+      "title": "Tracked IB Application",
+      "description": "A signed-in user's personal tracking state, interview dates, and prep notes for an IB internship.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Firebase Auth UID", "maxLength": 128 },
+        "postingId": { "type": "string", "description": "Referenced posting ID", "maxLength": 160 },
+        "bank": { "type": "string", "description": "Bank snapshot", "maxLength": 120 },
+        "title": { "type": "string", "description": "Title snapshot", "maxLength": 240 },
+        "status": { "type": "string", "description": "Recruiting pipeline stage", "enum": ["saved", "applied", "hirevue", "first_round", "superday", "offer", "rejected"] },
+        "notes": { "type": "string", "description": "Coffee chats, technical prep, networking notes", "maxLength": 2000 },
+        "appliedDate": { "type": "string", "description": "YYYY-MM-DD applied date", "maxLength": 20 },
+        "nextStepDate": { "type": "string", "description": "YYYY-MM-DD HireVue/Superday/follow-up date", "maxLength": 20 },
+        "updatedAt": { "type": "string", "description": "ISO timestamp of last update", "maxLength": 60 }
+      },
+      "required": ["ownerId", "postingId", "status", "updatedAt"]
+    },
+    "CustomPosting": {
+      "title": "Custom IB Posting",
+      "description": "An IB internship manually added by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Firebase Auth UID", "maxLength": 128 },
+        "bank": { "type": "string", "description": "Bank name", "maxLength": 120 },
+        "tier": { "type": "string", "description": "Bank tier", "enum": ["Bulge Bracket", "Elite Boutique", "Global & APAC", "Canadian Big 6"] },
+        "title": { "type": "string", "description": "Role title", "maxLength": 240 },
+        "region": { "type": "string", "description": "Region", "enum": ["United States", "Canada", "Hong Kong", "Singapore", "Shanghai / China", "Taiwan"] },
+        "location": { "type": "string", "description": "City", "maxLength": 160 },
+        "cycle": { "type": "string", "description": "Cycle year", "enum": ["2027", "2028", "2029"] },
+        "group": { "type": "string", "description": "Coverage or product group", "maxLength": 100 },
+        "deadlineDate": { "type": "string", "description": "Optional YYYY-MM-DD deadline", "maxLength": 20 },
+        "deadlineLabel": { "type": "string", "description": "Deadline description", "maxLength": 120 },
+        "url": { "type": "string", "description": "Application URL", "maxLength": 1000 },
+        "requirementsText": { "type": "string", "description": "Key requirements or notes", "maxLength": 1500 },
+        "createdAt": { "type": "string", "description": "ISO timestamp created", "maxLength": 60 },
+        "updatedAt": { "type": "string", "description": "ISO timestamp updated", "maxLength": 60 }
+      },
+      "required": ["ownerId", "bank", "tier", "title", "region", "cycle", "url", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/postings/{postingId}": {
+      "schema": "IBPosting",
+      "description": "Publicly readable IB internship catalog; server Admin SDK write-only."
+    },
+    "/catalogMeta/{metaId}": {
+      "schema": "CatalogMeta",
+      "description": "Publicly readable catalog metadata; server Admin SDK write-only."
+    },
+    "/applications/{applicationId}": {
+      "schema": "IBApplication",
+      "description": "Private per-user IB application tracking records keyed by ownerId."
+    },
+    "/customPostings/{customId}": {
+      "schema": "CustomPosting",
+      "description": "Private per-user manually added IB internships keyed by ownerId."
+    }
+  }
+}

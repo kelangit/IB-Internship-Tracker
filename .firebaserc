@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "ivory-phoenix-lmfwn",
+    "production": "ivory-phoenix-lmfwn"
+  }
+}

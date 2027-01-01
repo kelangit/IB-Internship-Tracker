@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Global Investment Banking Internship Tracker (2027 · 2028 · 2029)</title>
+  <meta name="description" content="Track 2027, 2028, and 2029 Investment Banking internships across USA, Canada, Hong Kong, Singapore, Shanghai/China, and Taiwan with requirements, deadlines, and cross-device pipeline sync." />
+  <meta name="theme-color" content="#0b1628" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/favicon.svg" alt="" class="brand-mark" width="36" height="36" />
+        <div class="brand-text">
+          <div class="brand-title">Investment Banking Internship Tracker</div>
+          <div class="brand-sub">US · Canada · Hong Kong · Singapore · Shanghai · Taiwan</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm hide-mobile" id="addCustomBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add Posting
+        </button>
+        <button type="button" class="btn btn-icon btn-sm" id="themeToggle" aria-label="Toggle theme" title="Toggle light/dark mode">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <div id="authArea">
+          <button type="button" class="btn btn-primary btn-sm" id="signInBtn">Sign in</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-header">
+      <div>
+        <div class="hero-eyebrow">Global IBD Recruiting Desk · 2027 · 2028 · 2029</div>
+        <h1>Investment Banking Internships</h1>
+        <p>Curated Investment Banking Summer Analyst, Off-Cycle, and Early Insight postings across Bulge Brackets, Elite Boutiques, Global APAC banks, and the Canadian Big 6 — with deadlines, requirements, and personal pipeline tracking.</p>
+      </div>
+      <div class="hero-meta">
+        <span class="meta-tag brass" id="openNowTag">Loading…</span>
+        <span class="meta-tag" id="updatedTag">Updated Dec 31, 2026</span>
+      </div>
+    </section>
+
+    <div id="bannerSlot"></div>
+
+    <section class="metrics-strip" aria-label="Recruiting metrics">
+      <div class="metric-card">
+        <span class="metric-label">Matching Roles</span>
+        <span class="metric-value" id="kpiTotal">—</span>
+        <span class="metric-sub" id="kpiTotalSub">IB internships</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Open / Rolling</span>
+        <span class="metric-value" id="kpiOpen">—</span>
+        <span class="metric-sub">accepting applications</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Tracked</span>
+        <span class="metric-value" id="kpiTracked">0</span>
+        <span class="metric-sub">in your pipeline</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Applied</span>
+        <span class="metric-value" id="kpiApplied">0</span>
+        <span class="metric-sub" id="kpiSuperdaySub">0 superday/offer</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Institutions</span>
+        <span class="metric-value" id="kpiBanks">—</span>
+        <span class="metric-sub">banks in view</span>
+      </div>
+    </section>
+
+    <section class="controls-panel" aria-label="Filters">
+      <div class="controls-top">
+        <div class="segmented" role="tablist" aria-label="Internship cycle year" id="cycleTabs">
+          <button type="button" class="seg-btn active" data-cycle="All">All Cycles <span class="count-pill" id="cyc-All">0</span></button>
+          <button type="button" class="seg-btn" data-cycle="2027">2027 <span class="count-pill" id="cyc-2027">0</span></button>
+          <button type="button" class="seg-btn" data-cycle="2028">2028 <span class="count-pill" id="cyc-2028">0</span></button>
+          <button type="button" class="seg-btn" data-cycle="2029">2029 <span class="count-pill" id="cyc-2029">0</span></button>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Bank tier" id="tierTabs">
+          <button type="button" class="seg-btn active" data-tier="All">All Banks</button>
+          <button type="button" class="seg-btn" data-tier="Bulge Bracket">Bulge Bracket</button>
+          <button type="button" class="seg-btn" data-tier="Elite Boutique">Elite Boutique</button>
+          <button type="button" class="seg-btn" data-tier="Global & APAC">Global &amp; APAC</button>
+          <button type="button" class="seg-btn" data-tier="Canadian Big 6">Canadian Big 6</button>
+        </div>
+      </div>
+
+      <div class="chips-row">
+        <span class="chips-label">Region</span>
+        <div class="chips-scroll" id="regionChips">
+          <button type="button" class="chip active" data-region="All">All Regions</button>
+          <button type="button" class="chip" data-region="United States">United States</button>
+          <button type="button" class="chip" data-region="Canada">Canada</button>
+          <button type="button" class="chip" data-region="Hong Kong">Hong Kong</button>
+          <button type="button" class="chip" data-region="Singapore">Singapore</button>
+          <button type="button" class="chip" data-region="Shanghai / China">Shanghai / China</button>
+          <button type="button" class="chip" data-region="Taiwan">Taiwan</button>
+        </div>
+      </div>
+
+      <div class="search-toolbar">
+        <div class="search-field">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="searchInput" class="input" type="search" placeholder="Search bank, city, M&A, restructuring, Mandarin, GPA..." aria-label="Search postings" />
+        </div>
+        <select id="windowFilter" class="select" aria-label="Filter by application window">
+          <option value="All">Window: All</option>
+          <option value="Open Now">Open Now</option>
+          <option value="Opening Soon">Opening Soon</option>
+          <option value="Rolling">Rolling</option>
+          <option value="Upcoming Cycle">Upcoming Cycle</option>
+        </select>
+        <select id="statusFilter" class="select" aria-label="Filter by tracking status">
+          <option value="All">My Status: All</option>
+          <option value="tracked">Any Tracked</option>
+          <option value="saved">Saved</option>
+          <option value="applied">Applied</option>
+          <option value="hirevue">HireVue / OA</option>
+          <option value="first_round">First Round</option>
+          <option value="superday">Superday</option>
+          <option value="offer">Offer</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <select id="sortSelect" class="select" aria-label="Sort postings">
+          <option value="deadline">Sort: Soonest Deadline</option>
+          <option value="bank">Sort: Bank (A–Z)</option>
+          <option value="region">Sort: Region</option>
+          <option value="cycle">Sort: Cycle Year</option>
+        </select>
+        <div class="segmented" role="group" aria-label="View mode">
+          <button type="button" class="seg-btn active" data-view="grid">Cards</button>
+          <button type="button" class="seg-btn" data-view="table">Deal Sheet</button>
+          <button type="button" class="seg-btn" data-view="pipeline">Pipeline</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <div id="resultsSummary">Showing <strong>0</strong> IB postings</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-ghost btn-sm" id="resetBtn">Reset Filters</button>
+        <button type="button" class="btn btn-sm" id="exportCsvBtn">Export CSV</button>
+      </div>
+    </div>
+
+    <section id="postingsViewport" aria-live="polite"></section>
+
+    <details class="calendar-guide">
+      <summary>
+        <span>Regional IB Recruiting Calendar &amp; Timeline Guide (2027 · 2028 · 2029)</span>
+        <span style="font-size:0.74rem;color:var(--text-muted);font-weight:600;">Expand</span>
+      </summary>
+      <div class="calendar-body">
+        <div>
+          <h4>United States (18 Months Ahead)</h4>
+          <ul>
+            <li><strong>Summer 2028 (Class of 2029):</strong> Active right now! Barclays, Citi, Wells Fargo, Deutsche Bank, J.P. Morgan, Jefferies, Lazard, Moelis, Guggenheim, Houlihan Lokey, Scotiabank NY opened Nov–Dec 2026. Goldman Sachs, Morgan Stanley, Bank of America, UBS, Centerview, PJT open Jan 2027.</li>
+            <li><strong>Summer 2029 (Class of 2030):</strong> Early Insight / Sophomore programs open Aug–Oct 2027 and feed into Winter 2027–2028 SA superdays.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Canada (Bay Street, Calgary, Montreal)</h4>
+          <ul>
+            <li><strong>Big 6 + International Canada:</strong> Summer 2028 recruiting runs Jan–Mar 2027 (BMO Calgary &amp; NBF West already active).</li>
+            <li><strong>Co-op &amp; Off-Cycle (2027):</strong> Fall 2027 4-month co-op terms open Mar–Apr 2027 across RBC, TD, BMO, Scotiabank, CIBC, and NBF.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Hong Kong, Singapore, Shanghai &amp; Taipei</h4>
+          <ul>
+            <li><strong>Summer 2028 (Class of 2029):</strong> APAC Bulge Bracket portals (GS, MS, JPM, BofA, Citi, UBS, Barclays, Nomura) open Jul–Oct 2027 on a strict rolling basis.</li>
+            <li><strong>2027 Off-Cycle &amp; Local Windows:</strong> HSBC, UBS, Citi, Rothschild, Lazard, Macquarie, and BNP Paribas hire 3–6 month off-cycle IB interns year-round in HK, SG, Shanghai, and Taipei.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <p class="footer-note">Global Investment Banking Internship Tracker · Always confirm exact closing timestamps, regional work authorization, and application limits on each bank's official career portal.</p>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button type="button" class="mobile-nav-btn active" data-mob="grid">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Postings
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mob="table">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      Deal Sheet
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mob="pipeline">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="14" rx="1"/></svg>
+      Pipeline
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mob="add">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+      Add Role
+    </button>
+  </nav>
+
+  <!-- Detail Drawer -->
+  <div class="overlay" id="detailOverlay" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <div id="drawerBank" style="font-size:0.78rem;font-weight:700;color:var(--brass-text);text-transform:uppercase;letter-spacing:0.05em;"></div>
+          <h2 id="drawerTitle" style="font-family:var(--font-serif);font-size:1.2rem;font-weight:600;line-height:1.25;margin-top:4px;"></h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" id="closeDrawerBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-foot" id="drawerFoot"></div>
+    </aside>
+  </div>
+
+  <!-- Add Custom IB Posting Modal -->
+  <div class="overlay center" id="customModalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+      <div class="modal-head">
+        <h2 id="customModalTitle" style="font-family:var(--font-serif);font-size:1.15rem;font-weight:600;">Add Custom IB Posting</h2>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" id="closeCustomModalBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="customForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="cBank">Bank / Firm *</label>
+              <input id="cBank" class="input" required maxlength="120" placeholder="e.g. Qatalyst, Rothschild, RBC" />
+            </div>
+            <div class="field">
+              <label for="cTier">Bank Tier *</label>
+              <select id="cTier" class="select">
+                <option value="Bulge Bracket">Bulge Bracket</option>
+                <option value="Elite Boutique">Elite Boutique</option>
+                <option value="Global & APAC">Global &amp; APAC</option>
+                <option value="Canadian Big 6">Canadian Big 6</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="cTitle">Role Title *</label>
+              <input id="cTitle" class="input" required maxlength="240" placeholder="e.g. 2028 Investment Banking Summer Analyst" />
+            </div>
+            <div class="field">
+              <label for="cRegion">Region *</label>
+              <select id="cRegion" class="select">
+                <option value="United States">United States</option>
+                <option value="Canada">Canada</option>
+                <option value="Hong Kong">Hong Kong</option>
+                <option value="Singapore">Singapore</option>
+                <option value="Shanghai / China">Shanghai / China</option>
+                <option value="Taiwan">Taiwan</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cLocation">City / Office</label>
+              <input id="cLocation" class="input" maxlength="160" placeholder="e.g. New York / Toronto / Hong Kong" />
+            </div>
+            <div class="field">
+              <label for="cCycle">Cycle Year *</label>
+              <select id="cCycle" class="select">
+                <option value="2027">2027</option>
+                <option value="2028" selected>2028</option>
+                <option value="2029">2029</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cGroup">Coverage / Group</label>
+              <input id="cGroup" class="input" maxlength="100" placeholder="e.g. M&A, Tech, Energy, ECM" />
+            </div>
+            <div class="field">
+              <label for="cDeadlineDate">Deadline Date</label>
+              <input id="cDeadlineDate" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="cDeadlineLabel">Deadline Note</label>
+              <input id="cDeadlineLabel" class="input" maxlength="120" placeholder="e.g. Rolling / Feb 15, 2027" />
+            </div>
+            <div class="field full">
+              <label for="cUrl">Application URL *</label>
+              <input id="cUrl" class="input" type="url" required maxlength="1000" placeholder="https://..." />
+            </div>
+            <div class="field full">
+              <label for="cReqs">Requirements &amp; Notes</label>
+              <textarea id="cReqs" class="textarea" maxlength="1500" placeholder="GPA, graduation class, networking contact, assessment details..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="cancelCustomBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Posting</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
